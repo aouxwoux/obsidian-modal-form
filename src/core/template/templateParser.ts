@@ -238,6 +238,13 @@ function asFrontmatterString(data: Record<string, unknown>) {
         );
 }
 
+// Uppercases the first character of every word, leaving the rest of the
+// characters untouched (so "iPhone" stays "iPhone"). Word boundaries are
+// runs of whitespace, matching how most "Title Case" helpers behave.
+export function toTitleCase(value: string): string {
+    return value.replace(/(^|\s)(\S)/g, (_, sep: string, ch: string) => sep + ch.toLocaleUpperCase());
+}
+
 export function executeTransformation(
     transformation: Transformations | undefined,
 ): (value: Val) => string {
@@ -259,6 +266,8 @@ export function executeTransformation(
                 const first = str.charAt(0).toUpperCase();
                 return first + str.slice(1);
             }
+            case "title":
+                return toTitleCase(String(value));
             default:
                 return absurd(transformation);
         }
